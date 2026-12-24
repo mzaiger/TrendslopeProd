@@ -148,14 +148,14 @@ body.site-mode #back{display:flex}
 @keyframes ldpulse{50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.loading{animation:none}}
 @media(min-width:701px){.disco{overflow:hidden}}
-/* Transfer sits centered in the gap below the header and above the controls. */
-#xferw{position:relative;display:flex;align-items:center;justify-content:center;height:auto;padding:4px 0 9px;z-index:11}
-#xferBtn{position:relative;right:auto;top:auto;width:89px;height:29px;display:flex;align-items:center;justify-content:center;padding:0 12px 0 0;border:0;background:none;isolation:isolate;color:#3C1464;font:700 13px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;z-index:0;box-sizing:border-box}
+/* Transfer sits directly above Refresh, sharing its horizontal center. */
+#xferw{position:relative;height:33px;padding:0;z-index:11}
+#xferBtn{position:absolute;left:50%;top:0;transform:translateX(-50%);width:89px;height:29px;display:flex;align-items:flex-end;justify-content:center;padding:0 12px 9px 0;border:0;background:none;isolation:isolate;color:#3C1464;font:700 13px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;z-index:0;box-sizing:border-box}
 #xferBtn::before,#xferBtn::after{content:"";position:absolute;inset:0;z-index:-1;background:#FFC83C;clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
-/* Keep the compact dark arrow tip on the right; text is centered in the yellow body. */
+/* Keep the compact dark arrow tip on the right; label sits close to the bottom edge. */
 #xferBtn::after{background:#3C1464;clip-path:polygon(90% 100%,100% 58%,100% 100%)}
 #xferBtn:focus-visible::before{background:#FFE08A}
-@media(max-width:700px){#xferw{padding:3px 0 7px}#xferBtn{font-size:inherit;letter-spacing:.06em}}
+@media(max-width:700px){#xferw{height:30px}#xferBtn{padding-bottom:9px;font-size:inherit;letter-spacing:.06em}}
 #ckbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:99990;display:flex;gap:12px;align-items:center;background:#2a0a4a;color:#fff;border-radius:12px;padding:12px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #ckbar[hidden]{display:none}
 #ckbar button{flex:none;border:0;border-radius:8px;padding:9px 16px;background:#FFC83C;color:#3C1464;font:700 13px system-ui,sans-serif;cursor:pointer}
@@ -1083,8 +1083,8 @@ const kick=()=>{slope()};
 requestAnimationFrame(()=>requestAnimationFrame(kick));[150,500,1200,2500,5000].forEach(ms=>setTimeout(kick,ms));
 addEventListener('load',kick);addEventListener('pageshow',kick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 document.fonts&&document.fonts.ready.then(()=>{slope();kick();fitSoon()});[300,1200,3000].forEach(ms=>setTimeout(slope,ms));
-// Keep Transfer exactly the same outer size as Refresh; its clipped yellow shape retains the diagonal/arrow tip.
-(()=>{const sync=()=>{const r=document.getElementById('refreshBtn'),x=document.getElementById('xferBtn');if(!r||!x)return;const b=r.getBoundingClientRect();x.style.width=b.width+'px';x.style.height=b.height+'px';const fs=getComputedStyle(r).fontSize;x.style.fontSize=fs;x.style.letterSpacing=getComputedStyle(r).letterSpacing};sync();addEventListener('resize',sync);if(document.fonts?.ready)document.fonts.ready.then(sync)})();
+// Match Transfer's size and horizontal center to Refresh; keep it in the row immediately above.
+(()=>{const sync=()=>{const r=document.getElementById('refreshBtn'),x=document.getElementById('xferBtn'),w=document.getElementById('xferw');if(!r||!x||!w)return;const b=r.getBoundingClientRect(),wr=w.getBoundingClientRect();x.style.width=b.width+'px';x.style.height=b.height+'px';x.style.left=(b.left+b.width/2-wr.left)+'px';const cs=getComputedStyle(r);x.style.fontSize=cs.fontSize;x.style.letterSpacing=cs.letterSpacing};sync();addEventListener('resize',sync);if(document.fonts?.ready)document.fonts.ready.then(sync)})();
 // ===== Refresh: the page never redraws by itself (no timers, no storage listener). It loads fresh data when it opens and when this button is pressed. =====
 // The button scrolls to the top and reloads with a one-time token (BUST) so every feed is fetched again instead of coming from the cache.
 document.getElementById('refreshBtn').addEventListener('click',e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;b.textContent='Refreshing\u2026';try{sessionStorage.setItem('ts_bust',String(Date.now()))}catch{}scrollTo(0,0);location.reload()});
